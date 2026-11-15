@@ -5,10 +5,14 @@ import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
+import com.sky.service.CategoryService;
 import com.sky.service.DishService;
 import com.sky.vo.DishVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,6 +30,7 @@ public class DishController {
      * @param dishDTO
      * @return
      */
+    @CacheEvict(cacheNames = "dish",key = "#dishDTO.categoryId")
     @PostMapping
     public Result addDish(@RequestBody DishDTO dishDTO) {
         log.info("新增菜品{}",dishDTO);
@@ -49,6 +54,7 @@ public class DishController {
      * 批量删除菜品
      * @return
      */
+    @CacheEvict(cacheNames = "dish",allEntries = true)
     @DeleteMapping
     public Result deleteDish(@RequestParam List<Long> ids) {
         log.info("删除id为{}菜品",ids);
@@ -73,6 +79,7 @@ public class DishController {
      * @param dishDTO
      * @return
      */
+    @CacheEvict(cacheNames = "dish",allEntries = true)
     @PutMapping
     public Result updateDish(@RequestBody DishDTO dishDTO) {
         log.info("修改菜品信息{}",dishDTO);
@@ -96,6 +103,7 @@ public class DishController {
      * 启用禁用菜品
      * @return
      */
+    @CacheEvict(cacheNames = "dish",allEntries = true)
     @PostMapping("/status/{status}")
     public Result updateStatus(@PathVariable int status, Long id) {
         log.info("启用禁用员工",status,id);

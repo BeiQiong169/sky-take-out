@@ -135,7 +135,7 @@ public class EmployeeController {
      * 修改密码
      * @return
      */
-    @PutMapping("/editPawword")
+    @PutMapping("/editPassword")
     public Result editPaaword(@RequestBody PasswordEditDTO passwordEditDTO) {
         log.info("修改id为{}的密码",passwordEditDTO.getEmpId());
         employeeService.editPassword(passwordEditDTO);
