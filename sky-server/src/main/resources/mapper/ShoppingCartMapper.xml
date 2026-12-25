@@ -3,7 +3,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.sky.mapper.ShoppingCartMapper">
 
-    <select id="list" resultType="com.sky.entity.ShoppingCart">
+    <sql id="selectCart">
         select * from shopping_cart
         <where>
             <if test="dishId != null">
@@ -17,6 +17,15 @@
                 and user_id = #{userId}
             </if>
         </where>
+    </sql>
+
+    <select id="list" resultType="com.sky.entity.ShoppingCart">
+        <include refid="selectCart"/>
+    </select>
+
+    <select id="listForUpdate" resultType="com.sky.entity.ShoppingCart">
+        <include refid="selectCart"/>
+        for update
     </select>
 
     <insert id="insert">

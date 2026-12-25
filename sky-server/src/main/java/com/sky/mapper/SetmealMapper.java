@@ -20,6 +20,9 @@ public interface SetmealMapper {
      */
     @Select("select count(id) from setmeal where category_id = #{categoryId}")
     Integer countByCategoryId(Long id);
+    @Select("select count(*) from setmeal where status = #{status}")
+    int countByStatus(int status);
+
 
     /**
      * 添加新套餐

@@ -23,6 +23,9 @@ public interface DishMapper {
      */
     @Select("select count(id) from dish where category_id = #{categoryId}")
     Integer countByCategoryId(Long categoryId);
+    @Select("select count(*) from dish where status = #{status}")
+    int countByStatus(int status);
+
 
     /**
      * 新增菜品

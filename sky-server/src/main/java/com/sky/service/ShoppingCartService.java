@@ -12,6 +12,8 @@ public interface ShoppingCartService {
      */
     void addShoppingCart(ShoppingCartDTO shoppingCartDTO);
 
+    void addShoppingCart(ShoppingCartDTO shoppingCartDTO, int quantity);
+
     /**
      * 查看购物车
      * @return

@@ -10,10 +10,12 @@ import java.util.List;
 public interface ShoppingCartMapper {
     /**
      * 条件查询
-     * @param shoppingCartDTO
+     * @param shoppingCart
      * @return
      */
-    List<ShoppingCart> list(ShoppingCart shoppingCartDTO);
+    List<ShoppingCart> list(ShoppingCart shoppingCart);
+
+    List<ShoppingCart> listForUpdate(ShoppingCart shoppingCart);
 
     /**
      * 根据id修改菜品数量

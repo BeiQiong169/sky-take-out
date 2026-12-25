@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.OrderMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into orders
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            number,
+            status,
+            user_id,
+            address_book_id,
+            order_time,
+            <if test="checkoutTime != null">checkout_time,</if>
+            <if test="payMethod != null and payMethod != 0">pay_method,</if>
+            pay_status,
+            amount,
+            <if test="remark != null">remark,</if>
+            <if test="phone != null">phone,</if>
+            <if test="address != null">address,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="consignee != null">consignee,</if>
+            <if test="cancelReason != null">cancel_reason,</if>
+            <if test="rejectionReason != null">rejection_reason,</if>
+            <if test="cancelTime != null">cancel_time,</if>
+            <if test="estimatedDeliveryTime != null">estimated_delivery_time,</if>
+            <if test="deliveryStatus != null">delivery_status,</if>
+            <if test="deliveryTime != null">delivery_time,</if>
+            pack_amount,
+            tableware_number,
+            <if test="tablewareStatus != null">tableware_status,</if>
+        </trim>
+        values
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            #{number},
+            #{status},
+            #{userId},
+            #{addressBookId},
+            #{orderTime},
+            <if test="checkoutTime != null">#{checkoutTime},</if>
+            <if test="payMethod != null and payMethod != 0">#{payMethod},</if>
+            #{payStatus},
+            #{amount},
+            <if test="remark != null">#{remark},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="address != null">#{address},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="consignee != null">#{consignee},</if>
+            <if test="cancelReason != null">#{cancelReason},</if>
+            <if test="rejectionReason != null">#{rejectionReason},</if>
+            <if test="cancelTime != null">#{cancelTime},</if>
+            <if test="estimatedDeliveryTime != null">#{estimatedDeliveryTime},</if>
+            <if test="deliveryStatus != null">#{deliveryStatus},</if>
+            <if test="deliveryTime != null">#{deliveryTime},</if>
+            #{packAmount},
+            #{tablewareNumber},
+            <if test="tablewareStatus != null">#{tablewareStatus},</if>
+        </trim>
+    </insert>
+
+    <update id="update" parameterType="com.sky.entity.Orders">
+        update orders
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="payStatus != null">pay_status = #{payStatus},</if>
+            <if test="payMethod != null">pay_method = #{payMethod},</if>
+            <if test="checkoutTime != null">checkout_time = #{checkoutTime},</if>
+            <if test="cancelReason != null">cancel_reason = #{cancelReason},</if>
+            <if test="cancelTime != null">cancel_time = #{cancelTime},</if>
+            <if test="rejectionReason != null">rejection_reason = #{rejectionReason},</if>
+            <if test="deliveryTime != null">delivery_time = #{deliveryTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!-- 管理端按订单 ID 查询 -->
+    <select id="getForDetail" resultType="com.sky.entity.Orders">
+        select * from orders where id = #{orderId}
+    </select>
+
+    <!-- 用户端历史订单和管理端订单搜索共用 -->
+    <select id="getOrders" parameterType="com.sky.dto.OrdersPageQueryDTO" resultType="com.sky.vo.OrderVO">
+        select * from orders
+        <where>
+            <!-- 用户id：用户端固定传当前登录用户，实现数据隔离 -->
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+            <!-- 订单号：精确匹配 -->
+            <if test="number != null and number != ''">
+                and number = #{number}
+            </if>
+            <!-- 订单状态：1待付款 2待接单 3已接单 4派送中 5已完成 6已取消 -->
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="phone != null and phone != ''">
+                and phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="beginTime != null">
+                and order_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                and order_time &lt;= #{endTime}
+            </if>
+        </where>
+        order by order_time desc, id desc
+    </select>
+
+    <select id="getByOrderId" resultType="com.sky.entity.Orders">
+        select * from orders where id = #{orderId} and user_id = #{userId}
+    </select>
+
+    <select id="sumByMap" parameterType="map" resultType="java.lang.Double">
+        select ifnull(sum(amount), 0) from orders
+        <where>
+            <if test="beginTime != null">
+                and order_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                and order_time &lt; #{endTime}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="countByTimeAndStatus" resultType="java.lang.Integer">
+        select count(*) from orders
+        where order_time &gt;= #{beginTime} and order_time &lt; #{endTime}
+        <if test="status != null">
+            and status = #{status}
+        </if>
+    </select>
+
+    <select id="getSalesTop10" resultType="com.sky.dto.GoodsSalesDTO">
+        select d.name, sum(d.number) as number
+        from order_detail d
+        inner join orders o on d.order_id = o.id
+        where o.status = #{status}
+          and o.order_time &gt;= #{beginTime} and o.order_time &lt; #{endTime}
+        group by d.name
+        order by sum(d.number) desc, d.name asc
+        limit 10
+    </select>
+</mapper>

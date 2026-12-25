@@ -13,6 +13,7 @@ import com.sky.service.ShoppingCartService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -32,7 +33,17 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
      * @param shoppingCartDTO
      */
     @Override
+    @Transactional
     public void addShoppingCart(ShoppingCartDTO shoppingCartDTO) {
+        addShoppingCart(shoppingCartDTO, 1);
+    }
+
+    @Override
+    @Transactional
+    public void addShoppingCart(ShoppingCartDTO shoppingCartDTO, int quantity) {
+        if (quantity <= 0) {
+            throw new ShoppingCartBusinessException("商品数量必须大于零");
+        }
         Long dishId = shoppingCartDTO.getDishId();
         Long setmealId = shoppingCartDTO.getSetmealId();
         if ((dishId == null) == (setmealId == null)) {
@@ -42,10 +53,10 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         ShoppingCart shoppingCart = new ShoppingCart();
         BeanUtils.copyProperties(shoppingCartDTO,shoppingCart);
         shoppingCart.setUserId(BaseContext.getCurrentId());
-        List<ShoppingCart> shoppingCarts = shoppingCartMapper.list(shoppingCart);
-        if(shoppingCarts!=null&&shoppingCarts.size()>0){
+        List<ShoppingCart> shoppingCarts = shoppingCartMapper.listForUpdate(shoppingCart);
+        if (!shoppingCarts.isEmpty()) {
             ShoppingCart cart = shoppingCarts.get(0);
-            cart.setNumber(cart.getNumber() + 1);
+            cart.setNumber(cart.getNumber() + quantity);
             shoppingCartMapper.updateNumberById(cart);
             return;
         }
@@ -67,7 +78,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
             shoppingCart.setAmount(setmeal.getPrice());
             shoppingCart.setImage(setmeal.getImage());
         }
-        shoppingCart.setNumber(1);
+        shoppingCart.setNumber(quantity);
         shoppingCart.setCreateTime(LocalDateTime.now());
         shoppingCartMapper.insert(shoppingCart);
     }
